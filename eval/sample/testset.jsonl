@@ -1,8 +1,8 @@
 {"id": "d01", "question": "Сколько идёт доставка в Казань?", "relevant_ids": ["delivery_terms"], "type": "typical"}
 {"id": "d02", "question": "Как вернуть товар, если он не подошёл?", "relevant_ids": ["returns_policy"], "type": "typical"}
 {"id": "d03", "question": "Можно ли оплатить через СБП?", "relevant_ids": ["payment_methods"], "type": "typical"}
-{"id": "d04", "question": "Заказ уже у курьера, хочу отказаться — что делать?", "relevant_ids": ["cancel_order", "returns_policy"], "type": "hard"}
-{"id": "d05", "question": "Посылка третий день висит в одном статусе", "relevant_ids": ["order_status"], "type": "hard"}
-{"id": "d06", "question": "Когда вернут деньги за отменённый заказ?", "relevant_ids": ["cancel_order"], "type": "hard"}
+{"id": "d04", "question": "Заказ уже у курьера, хочу отказаться — что делать?", "relevant_ids": ["cancel_order", "returns_policy"], "type": "complex"}
+{"id": "d05", "question": "Посылка третий день висит в одном статусе", "relevant_ids": ["order_status"], "type": "complex"}
+{"id": "d06", "question": "Когда вернут деньги за отменённый заказ?", "relevant_ids": ["cancel_order"], "type": "complex"}
 {"id": "d07", "question": "Есть ли у вас подарочные сертификаты?", "relevant_ids": [], "type": "no_answer"}
 {"id": "d08", "question": "Какая погода завтра?", "relevant_ids": [], "type": "no_answer"}

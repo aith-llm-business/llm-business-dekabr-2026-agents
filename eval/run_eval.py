@@ -9,8 +9,8 @@
     python eval/run_eval.py --demo                # демо-данные из eval/sample/
 
 Формат строки testset.jsonl:
-    {"id": "q01", "question": "...", "relevant_ids": ["delivery_terms"], "type": "typical"}
-    type: typical | hard | no_answer. Для no_answer relevant_ids = [].
+    {"question": "...", "relevant_doc_ids": ["delivery_terms"], "type": "typical"}
+    type: typical | complex | no_answer. Для no_answer relevant_doc_ids = [].
 
 Ретривер: функция retrieve(query, k) -> список фрагментов, у каждого есть
 id документа и score (dict с ключами id/doc_id и score либо кортеж (id, score)).
@@ -31,7 +31,7 @@ EVAL_DIR = ROOT / "eval"
 
 # Альтернативные имена полей, чтобы не зависеть от точного формата testset.
 QUESTION_KEYS = ("question", "query", "text")
-RELEVANT_KEYS = ("relevant_ids", "expected_ids", "gold_ids", "doc_ids", "relevant")
+RELEVANT_KEYS = ("relevant_doc_ids", "relevant_ids", "expected_ids", "gold_ids", "doc_ids", "relevant")
 TYPE_KEYS = ("type", "category", "kind")
 NO_ANSWER_TYPES = {"no_answer", "без ответа", "none", "out_of_scope"}
 
@@ -280,12 +280,16 @@ def main(argv: list[str] | None = None) -> int:
         args.retriever = "eval.baseline_retriever:retrieve"
         args.out = EVAL_DIR / "results" / "demo"
 
+    # Относительные пути считаем от текущей папки, отчёты — относительно корня репозитория.
+    args.testset = args.testset.resolve()
+    args.out = args.out.resolve()
+
     cases = load_testset(args.testset)
     retrieve = load_retriever(args.retriever)
     results = evaluate(cases, retrieve, args.k)
     summary = summarize(results, args.k, args.no_answer_threshold)
 
-    meta = {"retriever": args.retriever, "testset": str(args.testset.relative_to(ROOT)).replace("\\", "/")}
+    meta = {"retriever": args.retriever, "testset": _rel(args.testset)}
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "results.md").write_text(render_markdown(summary, results, meta), encoding="utf-8")
     (args.out / "results.json").write_text(json.dumps({
@@ -304,8 +308,16 @@ def main(argv: list[str] | None = None) -> int:
           f"MRR@{args.k} = {_fmt(a[f'mrr@{args.k}'])} (N={a['n']})")
     for t, s in summary["by_type"].items():
         print(f"  {t:10s} N={s['n']:3d}  HR={_fmt(s[f'hit_rate@{args.k}'])}  MRR={_fmt(s[f'mrr@{args.k}'])}")
-    print(f"Отчёт: {(args.out / 'results.md').relative_to(ROOT)}")
+    print(f"Отчёт: {_rel(args.out / 'results.md')}")
     return 0
+
+
+def _rel(path: Path) -> str:
+    """Путь относительно корня репозитория (или как есть, если он вне репозитория)."""
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 if __name__ == "__main__":

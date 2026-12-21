@@ -1,0 +1,686 @@
+{
+  "meta": {
+    "retriever": "context.retriever:retrieve",
+    "testset": "eval/testset.jsonl"
+  },
+  "summary": {
+    "k": 3,
+    "total_cases": 44,
+    "answerable": {
+      "n": 40,
+      "hit_rate@3": 0.4,
+      "mrr@3": 0.4
+    },
+    "by_type": {
+      "complex": {
+        "n": 14,
+        "hit_rate@3": 0.214,
+        "mrr@3": 0.214
+      },
+      "typical": {
+        "n": 26,
+        "hit_rate@3": 0.5,
+        "mrr@3": 0.5
+      }
+    },
+    "no_answer": {
+      "n": 4,
+      "threshold": 0.001,
+      "correct_rejection_rate": 1.0,
+      "answerable_wrongly_rejected": 22
+    },
+    "retriever_errors": 0
+  },
+  "cases": [
+    {
+      "id": "q01",
+      "type": "typical",
+      "question": "Сколько обычно идёт курьерская доставка в Москве после передачи заказа в доставку?",
+      "relevant": [
+        "delivery_terms"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q02",
+      "type": "typical",
+      "question": "Если я оформил и оплатил заказ до 14:00 по Москве, когда его передадут в доставку?",
+      "relevant": [
+        "delivery_terms"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q03",
+      "type": "typical",
+      "question": "Доставляет ли курьер по воскресеньям и в какие часы он обычно работает?",
+      "relevant": [
+        "delivery_terms"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q04",
+      "type": "typical",
+      "question": "Сколько может занять доставка Почтой России?",
+      "relevant": [
+        "delivery_terms"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q05",
+      "type": "complex",
+      "question": "Заказ опаздывает уже на четыре дня относительно обещанной даты. Куда обращаться?",
+      "relevant": [
+        "delivery_terms",
+        "escalation"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q06",
+      "type": "complex",
+      "question": "Заказ в крупный город обычно едет 3–5 дней, но статус «Собирается» не меняется уже три рабочих дня. Что делать?",
+      "relevant": [
+        "delivery_terms",
+        "escalation",
+        "order_status"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q07",
+      "type": "typical",
+      "question": "Сколько стоит доставка в пункт выдачи и от какой суммы она бесплатная?",
+      "relevant": [
+        "delivery_cost"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "delivery_cost",
+          "score": 12.324983164209979
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q08",
+      "type": "complex",
+      "question": "Будет ли бесплатной доставка в пункт выдачи, если товары стоят 1 600 ₽, но 200 ₽ оплачены бонусами?",
+      "relevant": [
+        "delivery_cost"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "delivery_cost",
+          "score": 19.42546922965173
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q09",
+      "type": "typical",
+      "question": "Сколько стоит подъём крупногабаритного товара на этаж без лифта?",
+      "relevant": [
+        "delivery_cost"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "delivery_cost",
+          "score": 20.97117438235313
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q10",
+      "type": "typical",
+      "question": "Как получить заказ в пункте выдачи, если его забирает мой друг?",
+      "relevant": [
+        "pickup_points"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "escalation",
+          "score": 5.040038372160305
+        }
+      ],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q11",
+      "type": "typical",
+      "question": "На сколько дней хранится заказ в пункте выдачи и можно ли продлить срок?",
+      "relevant": [
+        "order_status",
+        "pickup_points"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "pickup_points",
+          "score": 14.695145937109007
+        },
+        {
+          "doc_id": "order_change",
+          "score": 6.987993044736389
+        },
+        {
+          "doc_id": "order_status",
+          "score": 4.916342201829098
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q12",
+      "type": "complex",
+      "question": "Если я не заберу заказ из пункта выдачи за семь дней, вернут ли стоимость доставки?",
+      "relevant": [
+        "delivery_cost",
+        "order_cancel",
+        "pickup_points"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "order_cancel",
+          "score": 8.105353207343516
+        },
+        {
+          "doc_id": "pickup_points",
+          "score": 6.655172291173384
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q13",
+      "type": "typical",
+      "question": "Можно ли вскрыть коробку и примерить обувь в пункте выдачи до оплаты?",
+      "relevant": [
+        "pickup_points"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "pickup_points",
+          "score": 17.414860512128715
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q14",
+      "type": "typical",
+      "question": "Что означает статус «Передан в доставку» и где взять трек-номер?",
+      "relevant": [
+        "order_status"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "order_status",
+          "score": 17.223071001210975
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q15",
+      "type": "typical",
+      "question": "Сколько обычно длится статус «Собирается» и что делать, если он не меняется больше двух рабочих дней?",
+      "relevant": [
+        "order_status"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "order_status",
+          "score": 22.75300333386223
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q16",
+      "type": "complex",
+      "question": "Статус заказа не обновляется уже четыре дня. Нужно ли обращаться к оператору?",
+      "relevant": [
+        "escalation",
+        "order_status"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q17",
+      "type": "typical",
+      "question": "Можно ли поменять адрес доставки, если заказ уже оплачен, но ещё не начали собирать?",
+      "relevant": [
+        "order_change"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q18",
+      "type": "complex",
+      "question": "Заказ уже передан в доставку. Можно ли сменить пункт выдачи или перенести дату курьера?",
+      "relevant": [
+        "order_change"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "order_change",
+          "score": 13.468889838623246
+        },
+        {
+          "doc_id": "order_status",
+          "score": 8.774842978089906
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q19",
+      "type": "typical",
+      "question": "Можно ли добавить ещё один товар в уже оформленный заказ?",
+      "relevant": [
+        "order_change"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "order_change",
+          "score": 10.069121719115598
+        },
+        {
+          "doc_id": "promo_codes",
+          "score": 5.053286049551832
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q20",
+      "type": "typical",
+      "question": "Можно ли изменить способ оплаты после того, как заказ уже оплачен?",
+      "relevant": [
+        "order_change"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "order_change",
+          "score": 12.606598041746958
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q21",
+      "type": "typical",
+      "question": "Как отменить заказ, который ещё не передан в доставку?",
+      "relevant": [
+        "order_cancel"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "order_cancel",
+          "score": 9.46894594913289
+        },
+        {
+          "doc_id": "order_status",
+          "score": 6.721387388067237
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q22",
+      "type": "complex",
+      "question": "Заказ уже отправили. Как отказаться от него и что будет с оплатой?",
+      "relevant": [
+        "order_cancel",
+        "pickup_points",
+        "refunds"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q23",
+      "type": "typical",
+      "question": "Если магазин отменил заказ из-за отсутствия товара, как вернут деньги?",
+      "relevant": [
+        "order_cancel",
+        "refunds"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q24",
+      "type": "typical",
+      "question": "Сколько дней есть на возврат товара надлежащего качества и в каком состоянии его примут?",
+      "relevant": [
+        "returns_general"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q25",
+      "type": "complex",
+      "question": "Можно ли вернуть только один товар из заказа и могут ли удержать доставку?",
+      "relevant": [
+        "delivery_cost",
+        "returns_general"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q26",
+      "type": "complex",
+      "question": "Хочу вернуть нижнее бельё, которое не использовал. Примут ли его?",
+      "relevant": [
+        "returns_general",
+        "returns_nonreturnable"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q27",
+      "type": "typical",
+      "question": "Можно ли вернуть закрытую косметику или парфюм, если защитная плёнка целая?",
+      "relevant": [
+        "returns_nonreturnable"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "returns_nonreturnable",
+          "score": 18.026225310793784
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q28",
+      "type": "typical",
+      "question": "Где в личном кабинете оформить возврат и сколько времени есть, чтобы передать товар после заявления?",
+      "relevant": [
+        "returns_process"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q29",
+      "type": "typical",
+      "question": "Сколько стоит возврат курьером, если товар оказался бракованным?",
+      "relevant": [
+        "defective_goods",
+        "returns_process"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q30",
+      "type": "typical",
+      "question": "Сколько времени магазин проверяет товар после того, как он поступил на склад?",
+      "relevant": [
+        "returns_process"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q31",
+      "type": "typical",
+      "question": "Через сколько дней вернут деньги после одобрения возврата на банковскую карту?",
+      "relevant": [
+        "refunds"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "escalation",
+          "score": 7.316055420372089
+        }
+      ],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q32",
+      "type": "typical",
+      "question": "Я оплатил заказ через СБП. На какой счёт и в какой срок придут деньги при возврате?",
+      "relevant": [
+        "refunds"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q33",
+      "type": "complex",
+      "question": "Карта, с которой я платил, закрыта. Потеряются ли деньги при возврате?",
+      "relevant": [
+        "refunds"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q34",
+      "type": "complex",
+      "question": "Пришло одобрение возврата, но прошло уже 12 рабочих дней, а денег нет. Что делать?",
+      "relevant": [
+        "escalation",
+        "refunds"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q35",
+      "type": "typical",
+      "question": "Можно ли применить промокод после оформления заказа?",
+      "relevant": [
+        "promo_codes"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "promo_codes",
+          "score": 10.046333051349244
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q36",
+      "type": "typical",
+      "question": "Можно ли одновременно оплатить часть заказа бонусными баллами и применить промокод?",
+      "relevant": [
+        "promo_codes"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "promo_codes",
+          "score": 12.118536094081911
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q37",
+      "type": "typical",
+      "question": "Когда начислят бонусные баллы за доставленный заказ и сколько процентов начисляется?",
+      "relevant": [
+        "promo_codes"
+      ],
+      "retrieved": [
+        {
+          "doc_id": "promo_codes",
+          "score": 15.820715378708075
+        }
+      ],
+      "hit": 1.0,
+      "rr": 1.0,
+      "error": null
+    },
+    {
+      "id": "q38",
+      "type": "complex",
+      "question": "Товар повредили при доставке. Что нужно сделать и в какой срок сообщить о повреждении, если заметил его дома?",
+      "relevant": [
+        "defective_goods",
+        "pickup_points"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q39",
+      "type": "complex",
+      "question": "У техники обнаружился недостаток через полтора года, а гарантия производителя не указана. Можно ли предъявить требование?",
+      "relevant": [
+        "defective_goods"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q40",
+      "type": "complex",
+      "question": "Сумма спорного возврата 15 000 ₽, а клиент требует компенсацию. Может ли агент сам решить вопрос?",
+      "relevant": [
+        "defective_goods",
+        "escalation"
+      ],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q41",
+      "type": "no_answer",
+      "question": "Можно ли обменять купленную футболку на другой размер без оформления возврата?",
+      "relevant": [],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q42",
+      "type": "no_answer",
+      "question": "Сколько стоит международная доставка заказа в Германию?",
+      "relevant": [],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q43",
+      "type": "no_answer",
+      "question": "Как подать заявку на работу курьером в магазин?",
+      "relevant": [],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    },
+    {
+      "id": "q44",
+      "type": "no_answer",
+      "question": "Можно ли отслеживать заказ, оформленный через сторонний маркетплейс?",
+      "relevant": [],
+      "retrieved": [],
+      "hit": 0.0,
+      "rr": 0.0,
+      "error": null
+    }
+  ]
+}
