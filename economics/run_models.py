@@ -98,6 +98,10 @@ def main() -> int:
         print("Заполните OPENAI_BASE_URL и OPENAI_API_KEY в .env (см. .env.example)", file=sys.stderr)
         return 2
 
+    if not key.isascii() or any(c.isspace() for c in key):
+        print("OPENAI_API_KEY в .env не похож на ключ: скопируйте его заново целиком", file=sys.stderr)
+        return 2
+
     cases = load_testset(args.testset)[:args.limit]
     retrieve = load_retriever(args.retriever)
     retrieve(cases[0].question, k=args.k)  # индекс строится один раз, до замеров
