@@ -41,6 +41,12 @@ def _sum(calls: list[dict], key: str) -> int | None:
     return sum(values) if values else None
 
 
+def _provider_cost(calls: list[dict]) -> float | None:
+    """Стоимость запуска, если шлюз сообщил её для каждого успешного вызова."""
+    costs = [(c.get("usage_raw") or {}).get("cost") for c in calls if c["http_status"] == 200]
+    return sum(costs) if costs and None not in costs else None
+
+
 def make_record(result: RunResult, case, model: str, repeat: int, settings: dict) -> dict:
     # Успешный вызов без usage делает сумму неполной: помечаем весь запуск как пропуск.
     complete = all(c["input_tokens"] is not None and c["output_tokens"] is not None
@@ -57,6 +63,7 @@ def make_record(result: RunResult, case, model: str, repeat: int, settings: dict
         "total_tokens": tokens_in + tokens_out if None not in (tokens_in, tokens_out) else None,
         "cached_input_tokens": _sum(result.calls, "cached_input_tokens"),
         "reasoning_tokens": _sum(result.calls, "reasoning_tokens"),
+        "provider_cost_usd": _provider_cost(result.calls),
         "action": result.action, "sources": result.sources, "reply": result.reply,
         "retrieved": result.retrieved, "relevant": sorted(case.relevant),
         "error": result.error, "settings": settings, "calls": result.calls,

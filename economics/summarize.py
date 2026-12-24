@@ -42,6 +42,11 @@ def load_log(paths: list[Path]) -> list[dict]:
     return rows
 
 
+def had_connection_error(row: dict) -> bool:
+    """В запуске был обрыв соединения: попытка без HTTP-ответа (http_status = 0)."""
+    return any(call["http_status"] == 0 for call in row.get("calls") or [])
+
+
 def summarize(rows: list[dict]) -> list[dict]:
     out = []
     for model in sorted({r["model"] for r in rows}):
@@ -64,6 +69,10 @@ def summarize(rows: list[dict]) -> list[dict]:
             ci = bootstrap_ci(values, 0.95) if values else (None, None)
             item[f"{key}_p95_ci_low"], item[f"{key}_p95_ci_high"] = (
                 round(v, 4) if v is not None else None for v in ci)
+        clean = [r["duration_s"] for r in rs if r["duration_s"] is not None and not had_connection_error(r)]
+        item["connection_error_runs"] = sum(had_connection_error(r) for r in rs)
+        for q in QS:
+            item[f"duration_s_no_conn_error_p{round(q * 100)}"] = round(quantile(clean, q), 4) if clean else None
         out.append(item)
     return out
 
@@ -86,6 +95,9 @@ def render(summary: list[dict]) -> str:
             cells = [_num(s[f"{key}_p{p}"], digits) for p in (50, 90, 95)]
             ci = f"{_num(s[f'{key}_p95_ci_low'], digits)}–{_num(s[f'{key}_p95_ci_high'], digits)}"
             lines.append(f"| {title} | {' | '.join(cells)} | {ci} |")
+        cells = [_num(s[f"duration_s_no_conn_error_p{p}"], 2) for p in (50, 90, 95)]
+        lines += ["", f"Запусков с обрывом соединения: {s['connection_error_runs']}. "
+                      f"Время без них, с: p50 {cells[0]}, p90 {cells[1]}, p95 {cells[2]}."]
     return "\n".join(lines) + "\n"
 
 

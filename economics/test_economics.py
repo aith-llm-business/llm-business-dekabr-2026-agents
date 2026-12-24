@@ -72,6 +72,15 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual((summary["runs"], summary["solved"], summary["errors"], summary["runs_without_usage"]),
                          (2, 1, 1, 1))
 
+    def test_connection_errors_are_reported_separately(self):
+        def row(seconds, *statuses):
+            record = make_record(run(body(GOOD)), CASE, "m", 1, {})
+            return record | {"duration_s": seconds, "calls": [{"http_status": s} for s in statuses]}
+        summary = summarize([row(1.0, 200), row(3.0, 429, 200), row(40.0, 0, 200)])[0]
+        self.assertEqual(summary["connection_error_runs"], 1)
+        self.assertEqual(summary["duration_s_p50"], 3.0)
+        self.assertEqual(summary["duration_s_no_conn_error_p50"], 2.0)
+
 
 if __name__ == "__main__":
     unittest.main()
