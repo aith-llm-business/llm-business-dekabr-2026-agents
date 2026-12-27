@@ -1,0 +1,22 @@
+{
+  "usd_rub": {"rate": 81.904, "date": "2026-12-26", "source": "https://www.cbr.ru/currency_base/dynamics/"},
+  "official": {
+    "gpt-6-luna": {"input": 0.10, "cached_input": 0.01, "cache_write": 0.125, "output": 0.50},
+    "claude-haiku-5-5": {"input": 0.10, "cached_input": 0.01, "cache_write": 0.125, "output": 0.50}
+  },
+  "sources": {
+    "gpt-6-luna": {"url": "https://developers.openai.com/docs/models/gpt-6-luna", "date": "2026-12-25"},
+    "claude-haiku-5-5": {"url": "https://platform.claude.com/docs/en/about-claude/pricing", "date": "2026-12-26"},
+    "openai/gpt-oss-20b": {"url": "https://openrouter.ai/openai/gpt-oss-20b", "date": "2026-12-26"},
+    "qwen/qwen4-35b-a3b": {"url": "https://openrouter.ai/qwen/qwen4-35b-a3b", "date": "2026-12-26"},
+    "deepseek/deepseek-v4.1-flash": {"url": "https://openrouter.ai/deepseek/deepseek-v4.1-flash", "date": "2026-12-26"}
+  },
+  "fixed_rub_per_month": [
+    {"name": "облачный сервер для пайплайна, Timeweb Cloud-30 (1 vCPU, 2 ГБ)", "rub": 2140,
+     "url": "https://timeweb.com/ru/services/vds/", "date": "2026-12-25"}
+  ],
+  "load": {
+    "orders_per_month": 10000, "requests_per_100_orders": 30,
+    "url": "https://www.eesel.ai/blog/ecommerce-support-contact-rate", "date": "2026-12-26"
+  }
+}
