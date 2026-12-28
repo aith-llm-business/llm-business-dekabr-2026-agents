@@ -143,25 +143,38 @@ def _svg_escape(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;")
 
 
-def render_svg(api: list[dict], work: dict, hw: dict, pipeline_fixed: float,
-               target: int, xmax: int) -> str:
-    width, height = 920, 560
-    left, right, top, bottom = 78, 250, 36, 64
-    plot_w, plot_h = width - left - right, height - top - bottom
-    ymax = 0.0
+def _fmt_axis(value: float) -> str:
+    return f"{value:,.0f}".replace(",", " ")
+
+
+def _panel_samples(xmax: int, marks: tuple[int, ...]) -> list[int]:
     samples = list(range(0, xmax + 1, max(1, xmax // 80)))
-    for mark in (target, work["capacity"], work["capacity"] + 1, xmax):
+    for mark in marks:
         if 0 <= mark <= xmax:
             samples.append(mark)
-    samples = sorted(set(samples))
+    return sorted(set(samples))
+
+
+def _series_for_panel(api: list[dict], work: dict, hw: dict, pipeline_fixed: float,
+                      samples: list[int], include_server: bool) -> list[tuple]:
     series = []
     for item in api:
         ys = [api_month(item["per_solved"], x, pipeline_fixed) for x in samples]
         series.append((item["model"], COLORS[item["model"]], ys, False))
-        ymax = max(ymax, max(ys))
-    server_ys = [server_month(x, work, hw)["total"] for x in samples]
-    series.append(("свой сервер, Qwen4", COLORS["server"], server_ys, True))
-    ymax = max(ymax, max(server_ys)) * 1.08
+    if include_server:
+        series.append(("свой сервер, Qwen4", COLORS["server"],
+                       [server_month(x, work, hw)["total"] for x in samples], True))
+    return series
+
+
+def _draw_panel(parts: list[str], *, left: float, top: float, plot_w: float, plot_h: float,
+                xmax: int, series: list[tuple], samples: list[int], title: str,
+                target: int, capacity: int, y_label_x: float,
+                callouts: list[tuple[float, float, str, str]] | None = None,
+                show_target: bool = True, show_capacity: bool = True) -> None:
+    ymax = max(max(ys) for _, _, ys, _ in series) * 1.12
+    if ymax <= 0:
+        ymax = 1.0
 
     def X(x: float) -> float:
         return left + plot_w * x / xmax
@@ -169,59 +182,137 @@ def render_svg(api: list[dict], work: dict, hw: dict, pipeline_fixed: float,
     def Y(y: float) -> float:
         return top + plot_h * (1 - y / ymax)
 
-    def polyline(ys: list[float]) -> str:
-        return " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in zip(samples, ys))
+    parts.append(f'<text x="{left}" y="{top - 12}" font-size="13" font-family="sans-serif">'
+                 f"{_svg_escape(title)}</text>")
+    parts.append(f'<line x1="{left}" y1="{top}" x2="{left}" y2="{top + plot_h}" stroke="#333"/>')
+    parts.append(f'<line x1="{left}" y1="{top + plot_h}" x2="{left + plot_w}" y2="{top + plot_h}" stroke="#333"/>')
+    for i in range(6):
+        yv = ymax * i / 5
+        y = Y(yv)
+        parts.append(f'<line x1="{left}" y1="{y:.1f}" x2="{left + plot_w}" y2="{y:.1f}" stroke="#eee"/>')
+        parts.append(f'<text x="{left - 8}" y="{y + 4:.1f}" text-anchor="end" font-size="11" '
+                     f'font-family="sans-serif">{_fmt_axis(yv)}</text>')
+    for i in range(6):
+        xv = xmax * i / 5
+        x = X(xv)
+        parts.append(f'<text x="{x:.1f}" y="{top + plot_h + 18}" text-anchor="middle" font-size="11" '
+                     f'font-family="sans-serif">{_fmt_axis(xv)}</text>')
+    parts.append(f'<text x="{left + plot_w / 2}" y="{top + plot_h + 38}" text-anchor="middle" '
+                 f'font-size="12" font-family="sans-serif">Решённые задачи в месяц</text>')
+    parts.append(f'<text x="{y_label_x}" y="{top + plot_h / 2}" text-anchor="middle" font-size="12" '
+                 f'font-family="sans-serif" transform="rotate(-90 {y_label_x} {top + plot_h / 2})">'
+                 "₽ в месяц</text>")
+
+    for _, color, ys, dashed in series:
+        dash = ' stroke-dasharray="6 4"' if dashed else ""
+        points = " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in zip(samples, ys))
+        parts.append(f'<polyline fill="none" stroke="{color}" stroke-width="2.2"{dash} points="{points}"/>')
+
+    if show_capacity and 0 < capacity <= xmax:
+        parts.append(f'<line x1="{X(capacity):.1f}" y1="{top}" x2="{X(capacity):.1f}" '
+                     f'y2="{top + plot_h}" stroke="#111" stroke-dasharray="3 3"/>')
+        parts.append(f'<text x="{min(X(capacity) + 4, left + plot_w - 168):.1f}" y="{top + 28}" '
+                     f'font-size="11" font-family="sans-serif">'
+                     f"мощность 1 сервера {_fmt_axis(capacity)}</text>")
+    if show_target and 0 < target <= xmax:
+        parts.append(f'<line x1="{X(target):.1f}" y1="{top}" x2="{X(target):.1f}" '
+                     f'y2="{top + plot_h}" stroke="#1f4e79" stroke-dasharray="2 3"/>')
+        parts.append(f'<text x="{X(target) + 4:.1f}" y="{top + 78}" font-size="11" '
+                     f'font-family="sans-serif" fill="#1f4e79">ожидаемые {_fmt_axis(target)}</text>')
+    for x, y, text, color in callouts or []:
+        if 0 <= x <= xmax:
+            label_x = X(x) + 8
+            if label_x > left + plot_w - 150:
+                label_x = X(x) - 150
+            parts.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="3.5" fill="{color}"/>')
+            label_y = Y(y) + 16 if y > ymax * 0.75 else Y(y) - 10
+            parts.append(f'<text x="{label_x:.1f}" y="{label_y:.1f}" font-size="11" '
+                         f'font-family="sans-serif" fill="{color}">{_svg_escape(text)}</text>')
+    parts.append(f'<text x="{left + 8}" y="{top + 16}" font-size="11" font-family="sans-serif" fill="#444">'
+                 "точки пересечения: нет</text>")
+
+
+def render_svg(api: list[dict], work: dict, hw: dict, pipeline_fixed: float,
+               target: int, xmax: int) -> str:
+    """Один SVG: слева ожидаемая нагрузка, справа мощность карты; врезка — линии API."""
+    width, height = 1180, 700
+    cap = work["capacity"]
+    left_xmax = min(xmax, max(target * 10, 1))
+    cheapest = min(api, key=lambda s: s["per_solved"])
+    left_samples = _panel_samples(left_xmax, (target, cap, cap + 1, left_xmax))
+    right_samples = _panel_samples(xmax, (target, cap, cap + 1, xmax))
+    left_series = _series_for_panel(api, work, hw, pipeline_fixed, left_samples, True)
+    right_series = _series_for_panel(api, work, hw, pipeline_fixed, right_samples, True)
+    api_series = _series_for_panel(api, work, hw, pipeline_fixed, left_samples, False)
+
+    api_at_target = api_month(cheapest["per_solved"], target, pipeline_fixed)
+    server_at_target = server_month(target, work, hw)["total"]
+    api_at_cap = api_month(cheapest["per_solved"], cap, pipeline_fixed)
+    server_at_cap = server_month(cap, work, hw)["total"]
 
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" role="img" '
         f'aria-label="Месячные расходы в рублях в зависимости от числа решённых задач">',
         '<rect width="100%" height="100%" fill="#fff"/>',
-        f'<text x="{left}" y="22" font-size="16" font-family="sans-serif">'
-        "Месячные расходы, ₽</text>",
-        f'<text x="{left + 210}" y="22" font-size="11" font-family="sans-serif" fill="#444">'
-        "пересечений нет: сервер дороже API до предела мощности</text>",
-        f'<line x1="{left}" y1="{top}" x2="{left}" y2="{top + plot_h}" stroke="#333"/>',
-        f'<line x1="{left}" y1="{top + plot_h}" x2="{left + plot_w}" y2="{top + plot_h}" stroke="#333"/>',
+        '<text x="70" y="28" font-size="16" font-family="sans-serif">Месячные расходы, ₽</text>',
+        '<text x="250" y="28" font-size="12" font-family="sans-serif" fill="#444">'
+        "пересечений нет: сервер дороже API до предела мощности и после докупки серверов</text>",
     ]
-    for i in range(6):
-        yv = ymax * i / 5
-        y = Y(yv)
-        parts.append(f'<line x1="{left}" y1="{y:.1f}" x2="{left + plot_w}" y2="{y:.1f}" stroke="#eee"/>')
-        parts.append(f'<text x="{left - 8}" y="{y + 4:.1f}" text-anchor="end" font-size="11" '
-                     f'font-family="sans-serif">{yv:,.0f}</text>'.replace(",", " "))
-    for i in range(6):
-        xv = xmax * i / 5
-        x = X(xv)
-        parts.append(f'<text x="{x:.1f}" y="{top + plot_h + 20}" text-anchor="middle" font-size="11" '
-                     f'font-family="sans-serif">{xv:,.0f}</text>'.replace(",", " "))
-    parts.append(f'<text x="{left + plot_w / 2}" y="{height - 18}" text-anchor="middle" font-size="13" '
-                 f'font-family="sans-serif">Решённые задачи в месяц</text>')
-    parts.append(f'<text x="18" y="{top + plot_h / 2}" text-anchor="middle" font-size="13" '
-                 f'font-family="sans-serif" transform="rotate(-90 18 {top + plot_h / 2})">₽ в месяц</text>')
+    _draw_panel(
+        parts, left=78, top=78, plot_w=430, plot_h=400, xmax=left_xmax,
+        series=left_series, samples=left_samples,
+        title="Ожидаемая нагрузка пилота",
+        target=target, capacity=cap, y_label_x=24,
+        show_capacity=False,
+        callouts=[
+            (target, api_at_target, f"API {cheapest['model']}: {_fmt_axis(api_at_target)} ₽", "#1f4e79"),
+            (target, server_at_target, f"свой сервер: {_fmt_axis(server_at_target)} ₽", "#111111"),
+        ],
+    )
+    _draw_panel(
+        parts, left=640, top=78, plot_w=430, plot_h=400, xmax=xmax,
+        series=right_series, samples=right_samples,
+        title="До предела мощности и после докупки серверов",
+        target=target, capacity=cap, y_label_x=586,
+        show_target=False,
+        callouts=[
+            (cap, api_at_cap, f"API на мощности: {_fmt_axis(api_at_cap)} ₽", "#1f4e79"),
+            (cap, server_at_cap, f"сервер на мощности: {_fmt_axis(server_at_cap)} ₽", "#111111"),
+        ],
+    )
 
-    for name, color, ys, dashed in series:
+    # Врезка: на общей шкале линии API почти сливаются, здесь видна каждая модель.
+    inset_left, inset_top, inset_w, inset_h = 250, 150, 230, 150
+    inset_ymax = max(max(ys) for _, _, ys, _ in api_series) * 1.15
+    parts.append(f'<rect x="{inset_left}" y="{inset_top}" width="{inset_w}" height="{inset_h}" '
+                 f'fill="#fff" stroke="#bbb"/>')
+    parts.append(f'<text x="{inset_left + 8}" y="{inset_top + 14}" font-size="11" '
+                 f'font-family="sans-serif">только API, ₽</text>')
+
+    def IX(x: float) -> float:
+        return inset_left + 8 + (inset_w - 16) * x / left_xmax
+
+    def IY(y: float) -> float:
+        return inset_top + inset_h - 10 - (inset_h - 28) * y / inset_ymax
+
+    for _, color, ys, _ in api_series:
+        points = " ".join(f"{IX(x):.1f},{IY(y):.1f}" for x, y in zip(left_samples, ys))
+        parts.append(f'<polyline fill="none" stroke="{color}" stroke-width="1.8" points="{points}"/>')
+    if 0 < target <= left_xmax:
+        parts.append(f'<line x1="{IX(target):.1f}" y1="{inset_top + 20}" x2="{IX(target):.1f}" '
+                     f'y2="{inset_top + inset_h - 8}" stroke="#1f4e79" stroke-dasharray="2 3"/>')
+
+    legend = [(item["model"], COLORS[item["model"]], False) for item in api]
+    legend.append(("свой сервер, Qwen4", COLORS["server"], True))
+    for i, (name, color, dashed) in enumerate(legend):
+        col, row = i % 3, i // 3
+        x = 70 + col * 360
+        y = 640 + row * 24
         dash = ' stroke-dasharray="6 4"' if dashed else ""
-        parts.append(f'<polyline fill="none" stroke="{color}" stroke-width="2.2"{dash} points="{polyline(ys)}"/>')
-
-    cap = work["capacity"]
-    if cap <= xmax:
-        parts.append(f'<line x1="{X(cap):.1f}" y1="{top}" x2="{X(cap):.1f}" y2="{top + plot_h}" '
-                     f'stroke="#111" stroke-dasharray="3 3"/>')
-        parts.append(f'<text x="{X(cap) + 4:.1f}" y="{top + 14}" font-size="11" font-family="sans-serif">'
-                     f"мощность 1 сервера {cap}</text>")
-    parts.append(f'<line x1="{X(target):.1f}" y1="{top}" x2="{X(target):.1f}" y2="{top + plot_h}" '
-                 f'stroke="#1f4e79" stroke-dasharray="2 3"/>')
-    parts.append(f'<text x="{X(target) + 4:.1f}" y="{top + plot_h - 8}" font-size="11" '
-                 f'font-family="sans-serif" fill="#1f4e79">ожидаемые {target}</text>')
-
-    legend_x = left + plot_w + 16
-    for i, (name, color, _, dashed) in enumerate(series):
-        y = top + 18 + i * 22
-        dash = ' stroke-dasharray="6 4"' if dashed else ""
-        parts.append(f'<line x1="{legend_x}" y1="{y}" x2="{legend_x + 22}" y2="{y}" '
+        parts.append(f'<line x1="{x}" y1="{y}" x2="{x + 22}" y2="{y}" '
                      f'stroke="{color}" stroke-width="2.2"{dash}/>')
-        parts.append(f'<text x="{legend_x + 28}" y="{y + 4}" font-size="12" font-family="sans-serif">'
+        parts.append(f'<text x="{x + 28}" y="{y + 4}" font-size="12" font-family="sans-serif">'
                      f"{_svg_escape(name)}</text>")
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
@@ -341,7 +432,9 @@ def render(api: list[dict], work: dict, hw: dict, prices: dict) -> str:
         "",
         "Даже без амортизации покупки остаются размещение, обслуживание и электричество.",
         "Переменные затраты API — доли копейки на задачу, поэтому линия сервера лежит выше на всём отрезке",
-        "до предела мощности. График: [results/cost_vs_load.svg](cost_vs_load.svg).",
+        f"до предела мощности. На графике две панели: слева ожидаемые {num(target)} задач, справа мощность",
+        "одной карты и докупка серверов. Врезка показывает линии API отдельно, потому что на общей",
+        "шкале они почти сливаются. Точек пересечения нет. График: [results/cost_vs_load.svg](cost_vs_load.svg).",
         "",
         "## Решение для пилота", "",
         f"Для пилота оставляем `{cheapest['model']}` по API. У неё 132 из 132 решённых запуска,",

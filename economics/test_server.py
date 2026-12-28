@@ -59,6 +59,10 @@ class ServerTest(unittest.TestCase):
         self.assertIn("ожидаемые 30", svg)
         self.assertIn("мощность 1 сервера", svg)
         self.assertIn("пересечений нет", svg)
+        self.assertIn("точки пересечения: нет", svg)
+        self.assertIn("только API, ₽", svg)
+        self.assertIn("qwen/qwen4-35b-a3b", svg)
+        self.assertIn("свой сервер, Qwen4", svg)
 
 
 if __name__ == "__main__":
