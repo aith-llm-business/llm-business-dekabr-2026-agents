@@ -1,0 +1,104 @@
+{
+  "checked": "2026-12-28",
+  "self_host_model": "qwen/qwen4-35b-a3b",
+  "weights": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+  "license": {"name": "Apache 2.0", "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/LICENSE"},
+  "quant": "UD-IQ4_XS, таблица n-gram на SSD",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090 24 ГБ",
+    "tgp_w": 450,
+    "tgp_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+    "vram_gb": 24
+  },
+  "purchase_rub": [
+    {"name": "RTX 4090 AFOX 24 ГБ, Регард, в наличии", "rub": 844810,
+     "url": "https://www.regard.ru/reciept/31368457/videokarty-s-obieemom-pamiati-24-gb", "date": "2026-12-28"},
+    {"name": "остальная сборка: Ryzen 9 9950X, 128 ГБ DDR5, плата X870E, 2×2 ТБ NVMe, БП 1600 Вт, кулер, корпус",
+     "rub": 605880,
+     "url": "https://infragid.ru/kupit-ili-arendovat-gpu-server/", "date": "2026-12-14",
+     "note": "980 080 − 374 200 за карту в снимке Инфрагида; розница Регард, карта в том снимке была другой цены"}
+  ],
+  "life_months": 36,
+  "maintenance_share_per_year": 0.05,
+  "hosting": {
+    "name": "colocation Tower, IQHost, Москва",
+    "rub": 6500,
+    "url": "https://serveratlas.ru/colocation/moskva",
+    "date": "2026-12-28",
+    "note": "башенный корпус не встаёт в 1U; лимит питания в карточке каталога не указан"
+  },
+  "electricity": {
+    "rub_per_kwh": 9.97,
+    "vat": false,
+    "url": "https://ess-energy.ru/tarify/moskva",
+    "date": "2026-11",
+    "note": "Москва, юрлица, 1 ценовая категория, НН, до 670 кВт, без НДС 22%"
+  },
+  "power_w": {
+    "idle": 120,
+    "load": 650,
+    "note": "простой: GPU 19 Вт по паспорту NVIDIA плюс платформа; нагрузка: TGP 450 Вт плюс CPU и запас. Это допущение, не замер на нашей сборке"
+  },
+  "hours_per_month": 720,
+  "utilization_cap": 0.70,
+  "support_hours_per_day": 12,
+  "days_per_month": 30,
+  "peak_hour_share": 0.20,
+  "speed": {
+    "prefill_tok_s": 5252,
+    "decode_tok_s": 146,
+    "prefill_url": "https://llamabench.ai/browse/rtx4090/qwen4-35b-a3b/1",
+    "decode_url": "https://studiotvai.com/vram-requirements/qwen4-35b-a3b",
+    "prefill_note": "llama.cpp, RTX 4090, UD-Q3_K_XL, 19.12.2026",
+    "decode_note": "llama.cpp, RTX 4090, IQ4_XS, короткий чат, 25.12.2026",
+    "vram_iq4_xs_gb": 22.19
+  },
+  "overhead_s": 0.30,
+  "models": [
+    {
+      "id": "qwen/qwen4-35b-a3b",
+      "open_weights": true,
+      "weights": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "license": "Apache 2.0",
+      "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/LICENSE",
+      "self_host": "да, 4-bit на GPU 24 ГБ, таблица n-gram на SSD",
+      "notes": "коммерческий запуск на своём сервере разрешён Apache 2.0; дата ревизии весов шлюз не прислал"
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "open_weights": true,
+      "weights": "https://huggingface.co/openai/gpt-oss-20b",
+      "license": "Apache 2.0 + usage policy",
+      "license_url": "https://huggingface.co/openai/gpt-oss-20b/blob/main/USAGE_POLICY",
+      "self_host": "да, MXFP4 укладывается в 16 ГБ",
+      "notes": "нужен формат harmony; usage policy требует соблюдать применимое право"
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash",
+      "open_weights": true,
+      "weights": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+      "license": "MIT",
+      "license_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/main/LICENSE",
+      "self_host": "нет на одной RTX 4090: 552B backbone + 196B Engram",
+      "notes": "шлюз отдавал имя deepseek/deepseek-v4.1-flash без даты чекпоинта; открытые ревизии: базовая, 1017 и 1214"
+    },
+    {
+      "id": "gpt-6-luna",
+      "open_weights": false,
+      "weights": null,
+      "license": "проприетарная, только API",
+      "license_url": "https://developers.openai.com/docs/models/gpt-6-luna",
+      "self_host": "нет открытых весов",
+      "notes": "для своего сервера не рассматривается"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "open_weights": false,
+      "weights": null,
+      "license": "проприетарная, только API",
+      "license_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "self_host": "нет открытых весов",
+      "notes": "для своего сервера не рассматривается"
+    }
+  ]
+}
